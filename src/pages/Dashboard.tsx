@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -41,6 +42,7 @@ interface ItineraryItem {
 
 export const Dashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
   const [trips, setTrips] = useState<any[]>([]);
   const [currentLocation, setCurrentLocation] = useState<LocationData | null>(null);
@@ -56,14 +58,12 @@ export const Dashboard = () => {
 
   const fetchUserData = async () => {
     try {
-      // Fetch user profile
       const { data: profileData } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', user?.id)
         .maybeSingle();
 
-      // Fetch user trips
       const { data: tripsData } = await supabase
         .from('trips')
         .select('*')
@@ -79,7 +79,6 @@ export const Dashboard = () => {
     }
   };
 
-  // Map profile data to DigitalID shape
   const userForID = profile
     ? {
         name: profile.full_name || user?.email,
@@ -100,27 +99,20 @@ export const Dashboard = () => {
 
   const handleLocationUpdate = (location: LocationData) => {
     setCurrentLocation(location);
-    // TODO: Send to backend API for geo-fencing checks
     console.log("Location updated:", location);
   };
 
   const handleSOSActivated = () => {
-    // TODO: Implement SOS response
-    // - Log incident in database
-    // - Send notifications to emergency contacts
-    // - Generate incident report
     console.log("SOS activated - emergency response initiated");
   };
 
   const handleItineraryUpdate = (newItinerary: ItineraryItem[]) => {
     setItinerary(newItinerary);
-    // TODO: Save to backend
     console.log("Itinerary updated:", newItinerary);
   };
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <div className="bg-gradient-to-r from-primary to-secondary p-4 text-primary-foreground">
         <div className="flex items-center justify-between max-w-4xl mx-auto">
           <div>
@@ -131,7 +123,6 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* Quick Stats */}
       <div className="p-4 bg-card border-b">
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-3 gap-4">
@@ -154,9 +145,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="max-w-4xl mx-auto p-4">
-        {/* Safety Alerts */}
         {safetyAlerts.length > 0 && (
           <div className="space-y-2 mb-6">
             {safetyAlerts.map((alert) => (
@@ -178,12 +167,10 @@ export const Dashboard = () => {
           </div>
         )}
 
-        {/* SOS Button - Always Visible */}
         <div className="text-center mb-6">
           <SOSButton onSOSActivated={handleSOSActivated} />
         </div>
 
-        {/* Main Tabs */}
         <Tabs defaultValue="location" className="space-y-4">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="location" className="flex items-center gap-1">
@@ -213,7 +200,17 @@ export const Dashboard = () => {
           </TabsContent>
 
           <TabsContent value="id">
-            <DigitalID user={userForID} />
+            <div className="space-y-4">
+              <DigitalID user={userForID} />
+              <div className="flex gap-4 justify-center mt-4">
+                <Button onClick={() => navigate("/kyc")} className="bg-blue-600 text-white">
+                  Fill KYC Form
+                </Button>
+                <Button onClick={() => navigate("/digital-id")} variant="outline">
+                  View Digital ID
+                </Button>
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="reports">
