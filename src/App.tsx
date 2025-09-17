@@ -8,6 +8,11 @@ import { Dashboard } from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 
+// ✅ New pages you will create
+import { KYCForm } from "./pages/kyc/KYCForm";
+import { DigitalIDCard } from "./pages/digital-id/DigitalIDCard";
+import { AuthorityPortal } from "./pages/authority/AuthorityPortal";
+
 const queryClient = new QueryClient();
 
 const AppContent = () => {
@@ -29,6 +34,10 @@ const AppContent = () => {
       {user ? (
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          {/* ✅ Added routes for new features */}
+          <Route path="/kyc" element={<KYCForm />} />
+          <Route path="/digital-id" element={<DigitalIDCard />} />
+          <Route path="/authority" element={<AuthorityPortal />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       ) : (
